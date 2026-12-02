@@ -1,0 +1,26 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Node
+node_modules/
+dist/
+
+# Large archives and datasets
+*.zip
+dataset/
+
+# Old project copies
+frontend_old/
+check_frontend/
+
+# System files
+.DS_Store
+Thumbs.db
