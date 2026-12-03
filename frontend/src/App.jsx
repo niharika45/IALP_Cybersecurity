@@ -293,6 +293,555 @@ function ConfusionMatrix() {
   );
 }
 
+function ExtendedEvaluation() {
+  // Replace N/A values with measured experimental results later.
+  const ablationData = [
+    { name: "XGBoost", accuracy: 98.81 },
+    { name: "IFF + XGBoost", accuracy: null },
+    { name: "PCA + IFF + XGBoost", accuracy: null },
+    { name: "PCA + XGBoost", accuracy: null },
+  ];
+
+  const foldData = [
+    { fold: "Fold 1", accuracy: null, precision: null, recall: null, f1: null },
+    { fold: "Fold 2", accuracy: null, precision: null, recall: null, f1: null },
+    { fold: "Fold 3", accuracy: null, precision: null, recall: null, f1: null },
+    { fold: "Fold 4", accuracy: null, precision: null, recall: null, f1: null },
+    { fold: "Fold 5", accuracy: null, precision: null, recall: null, f1: null },
+  ];
+
+  const metrics = [
+    { key: "accuracy", label: "Accuracy", color: "#5795d1" },
+    { key: "precision", label: "Precision", color: "#a66bd0" },
+    { key: "recall", label: "Recall", color: "#36b6a0" },
+    { key: "f1", label: "F1 Score", color: "#d69b4c" },
+  ];
+
+  return (
+    <div className="evaluation-grid">
+
+      {/* ABLATION STUDY */}
+      <div className="panel evaluation-panel">
+        <h3>Ablation Study</h3>
+        <p className="comparison-description">
+          Comparison of model performance with different feature
+          processing and model configurations.
+        </p>
+
+        <div className="evaluation-legend">
+          <span><i className="eval-blue" /> Accuracy</span>
+        </div>
+
+        <div className="ablation-chart">
+          <div className="ablation-y-axis">
+            <span>100%</span>
+            <span>75%</span>
+            <span>50%</span>
+            <span>25%</span>
+            <span>0%</span>
+          </div>
+
+          <div className="ablation-bars">
+            {ablationData.map((item) => (
+              <div className="ablation-bar-item" key={item.name}>
+                <div className="ablation-bar-area">
+                  {item.accuracy !== null ? (
+                    <div
+                      className="ablation-bar"
+                      style={{ height: `${item.accuracy}%` }}
+                      title={`${item.accuracy}%`}
+                    />
+                  ) : (
+                    <span className="eval-na">N/A</span>
+                  )}
+                </div>
+                <span className="ablation-label">{item.name}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <table className="evaluation-table">
+          <thead>
+            <tr>
+              <th>Configuration</th>
+              <th>Accuracy</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ablationData.map((item) => (
+              <tr key={item.name}>
+                <td>{item.name}</td>
+                <td>
+                  {item.accuracy === null ? "N/A" : `${item.accuracy}%`}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* 5-FOLD STRATIFIED VALIDATION */}
+      <div className="panel evaluation-panel">
+        <h3>5-Fold Stratified Validation</h3>
+        <p className="comparison-description">
+          Accuracy, precision, recall and F1-score across five
+          stratified validation folds.
+        </p>
+
+        <div className="evaluation-legend">
+          {metrics.map((metric) => (
+            <span key={metric.key}>
+              <i style={{ background: metric.color }} />
+              {metric.label}
+            </span>
+          ))}
+        </div>
+
+        <div className="fold-chart">
+          {foldData.map((fold) => (
+            <div className="fold-column" key={fold.fold}>
+              <div className="fold-bars">
+                {metrics.map((metric) => {
+                  const value = fold[metric.key];
+
+                  return (
+                    <div className="fold-bar-slot" key={metric.key}>
+                      {value !== null ? (
+                        <div
+                          className="fold-bar"
+                          style={{
+                            height: `${value}%`,
+                            background: metric.color,
+                          }}
+                          title={`${metric.label}: ${value}%`}
+                        />
+                      ) : (
+                        <span className="eval-na">–</span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              <span className="fold-label">{fold.fold}</span>
+            </div>
+          ))}
+        </div>
+
+        <table className="evaluation-table">
+          <thead>
+            <tr>
+              <th>Fold</th>
+              <th>Accuracy</th>
+              <th>Precision</th>
+              <th>Recall</th>
+              <th>F1 Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            {foldData.map((fold) => (
+              <tr key={fold.fold}>
+                <td>{fold.fold}</td>
+                {metrics.map((metric) => (
+                  <td key={metric.key}>
+                    {fold[metric.key] === null
+                      ? "N/A"
+                      : `${fold[metric.key]}%`}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  );
+}
+function BasePaperPerformance() {
+  const models = [
+    {
+      name: "XGBoost",
+      metrics: [
+        ["99.49%", "Accuracy"],
+        ["99.50%", "Precision"],
+        ["99.49%", "Recall"],
+        ["99.49%", "F1 Score"],
+      ],
+    },
+    {
+      name: "Random Forest",
+      metrics: [
+        ["99.38%", "Accuracy"],
+        ["99.38%", "Precision"],
+        ["99.38%", "Recall"],
+        ["99.38%", "F1 Score"],
+      ],
+    },
+    {
+      name: "CNN",
+      metrics: [
+        ["88.24%", "Accuracy"],
+        ["89.01%", "Precision"],
+        ["88.24%", "Recall"],
+        ["87.32%", "F1 Score"],
+      ],
+    },
+  ];
+
+  return (
+    <Section
+      id="base-paper-performance"
+      eyebrow="BASE PAPER"
+      title="Base Paper Performance"
+    >
+      <p className="base-paper-description">
+        Performance comparison of machine learning and deep learning
+        models reported in the base paper.
+      </p>
+
+      <div className="base-paper-models">
+        {models.map((model) => (
+          <div className="base-paper-model-panel" key={model.name}>
+            <h3>{model.name}</h3>
+
+            <div className="base-paper-metrics">
+              {model.metrics.map(([value, label]) => (
+                <div className="base-paper-metric-card" key={label}>
+                  <strong>{value}</strong>
+                  <span>{label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+function HybridModelComparison() {
+  const models = [
+    { name: "IFF + RF", accuracy: 99.58 },
+    { name: "IFF + XGB", accuracy: 99.53 },
+    { name: "IFF + LGBM", accuracy: 99.46 },
+    { name: "IFF + CatBoost", accuracy: 99.16 },
+    { name: "CNN + XGB", accuracy: 99.30 },
+    { name: "RNN + XGB", accuracy: 99.39 },
+    { name: "LSTM + XGB", accuracy: 99.11 },
+  ];
+
+  const tableData = [
+    ["IFF + Random Forest", "99.58%", "99.58%", "99.58%", "99.57%", "26.50"],
+    ["IFF + XGBoost", "99.53%", "99.53%", "99.53%", "99.52%", "37.76"],
+    ["IFF + LightGBM", "99.46%", "99.46%", "99.46%", "99.46%", "32.83"],
+    ["IFF + CatBoost", "99.16%", "99.17%", "99.16%", "99.15%", "42.41"],
+  ];
+
+  return (
+    <div className="panel hybrid-comparison-panel">
+      <h3>Hybrid Model Comparison</h3>
+
+      <p className="hybrid-description">
+        Comparison of IFF-based ensembles and deep-learning feature
+        extractors combined with XGBoost.
+      </p>
+
+      <div className="hybrid-chart">
+        <div className="hybrid-y-axis">
+          {[100.0, 99.8, 99.6, 99.4, 99.2, 99.0, 98.8, 98.6, 98.5].map(
+            (value) => (
+              <span key={value}>{value.toFixed(1)}</span>
+            )
+          )}
+        </div>
+
+        <div className="hybrid-chart-area">
+          <div className="hybrid-bars">
+            {models.map((model) => (
+              <div className="hybrid-bar-item" key={model.name}>
+                <div className="hybrid-bar-track">
+                  <div
+                    className="hybrid-bar"
+                    style={{
+                      height: `${((model.accuracy - 98.5) / 1.5) * 100}%`,
+                    }}
+                    title={`${model.accuracy}%`}
+                  />
+                </div>
+                <span>{model.name}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="hybrid-table-wrapper">
+        <table className="hybrid-table">
+          <thead>
+            <tr>
+              <th>Hybrid Model</th>
+              <th>Accuracy</th>
+              <th>Precision</th>
+              <th>Recall</th>
+              <th>F1</th>
+              <th>Time (s)</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {tableData.map((row) => (
+              <tr key={row[0]}>
+                {row.map((value, index) => (
+                  <td key={index}>{value}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function ThreatCategories() {
+  const categories = [
+    {
+      name: "DoS",
+      description:
+        "Denial of Service attacks attempt to make a system or service unavailable by overwhelming or exhausting resources.",
+    },
+    {
+      name: "Probe",
+      description:
+        "Probe attacks involve scanning or reconnaissance activities used to gather information about network systems.",
+    },
+    {
+      name: "R2L",
+      description:
+        "Remote to Local attacks involve attempts to obtain local access from a remote position.",
+    },
+    {
+      name: "U2R",
+      description:
+        "User to Root attacks involve attempts to obtain elevated privileges from an existing user-level position.",
+    },
+  ];
+
+  return (
+    <Section
+      id="threat-categories"
+      eyebrow="06 · THREAT CATEGORIES"
+      title="Major Attack Categories"
+    >
+      <p className="threat-description">
+        The project organizes network attacks into four major categories
+        used in the cybersecurity problem formulation.
+      </p>
+
+      <div className="threat-category-grid">
+        {categories.map((category) => (
+          <div className="threat-category-card" key={category.name}>
+            <h3>{category.name}</h3>
+            <p>{category.description}</p>
+          </div>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+function ProjectDevelopmentStages() {
+  const stages = [
+    {
+      number: "01",
+      title: "Dataset & Problem",
+      description:
+        "Understanding KDD Cup 1999 and defining the cybersecurity detection problem.",
+    },
+    {
+      number: "02",
+      title: "Preprocessing",
+      description:
+        "Encoding, feature analysis and Mutual Information based feature selection.",
+    },
+    {
+      number: "03",
+      title: "PCA & IFF",
+      description:
+        "Dimensionality reduction followed by adaptive anomaly detection.",
+    },
+    {
+      number: "04",
+      title: "XGBoost",
+      description:
+        "Multi-class model training, testing and performance evaluation.",
+    },
+    {
+      number: "05",
+      title: "Web Application",
+      description:
+        "FastAPI backend with an interactive cybersecurity detection dashboard.",
+    },
+  ];
+
+  return (
+    <Section
+      id="development-stages"
+      eyebrow="08 · DEVELOPMENT"
+      title="Project Development Stages"
+    >
+      <div className="development-stages-grid">
+        {stages.map((stage) => (
+          <div className="development-stage-card" key={stage.number}>
+            <span className="development-stage-number">
+              {stage.number}
+            </span>
+
+            <h3>{stage.title}</h3>
+
+            <p>{stage.description}</p>
+          </div>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+function LimitationsFutureScope() {
+  const items = [
+    {
+      label: "LIMITATION 01",
+      title: "Dataset Dependence",
+      description:
+        "The current implementation is trained and evaluated using KDD Cup 1999, so its results do not automatically generalize to every modern network environment.",
+      type: "limitation",
+    },
+    {
+      label: "LIMITATION 02",
+      title: "Class Imbalance",
+      description:
+        "Rare attack categories contain very few examples, producing large differences between weighted and macro-level metrics.",
+      type: "limitation",
+    },
+    {
+      label: "LIMITATION 03",
+      title: "External Validation",
+      description:
+        "Validation using additional contemporary cybersecurity datasets would provide stronger evidence of generalization.",
+      type: "limitation",
+    },
+    {
+      label: "FUTURE 01",
+      title: "Real-Time IDS",
+      description:
+        "The pipeline can be extended toward real-time intrusion detection and continuous network monitoring.",
+      type: "future",
+    },
+    {
+      label: "FUTURE 02",
+      title: "Federated Learning",
+      description:
+        "Federated learning can be explored for collaborative model training while reducing the need to centralize raw data.",
+      type: "future",
+    },
+    {
+      label: "FUTURE 03",
+      title: "External Datasets",
+      description:
+        "Testing on additional datasets can help evaluate robustness across different network environments and attack distributions.",
+      type: "future",
+    },
+  ];
+
+  return (
+    <Section
+      id="limitations-future-scope"
+      eyebrow="09 · SCOPE"
+      title="Limitations & Future Scope"
+    >
+      <div className="scope-grid">
+        {items.map((item) => (
+          <div className="scope-card" key={item.label}>
+            <span className="scope-label">{item.label}</span>
+            <h3>{item.title}</h3>
+            <p>{item.description}</p>
+          </div>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+function ProjectOverview() {
+  const cards = [
+    {
+      label: "PROJECT",
+      title: "Cybersecurity ML Pipeline",
+      description:
+        "An end-to-end machine-learning project combining feature reduction, anomaly detection and multi-class classification.",
+    },
+    {
+      label: "TECHNOLOGY",
+      title: "Core Stack",
+      description:
+        "Python · Pandas · Mutual Information · PCA · Isolation Forest · XGBoost · FastAPI · HTML · CSS · JavaScript",
+    },
+    {
+      label: "PRESENTER",
+      title: "Niharika",
+      description:
+        "Interactive project presentation and web-based demonstration of the trained detection pipeline.",
+    },
+  ];
+
+  return (
+    <Section
+      id="project-overview"
+      eyebrow="10 · PROJECT"
+      title="IALP Malware Attack Detection"
+    >
+      <div className="project-overview-grid">
+        {cards.map((card) => (
+          <div className="project-overview-card" key={card.label}>
+            <span>{card.label}</span>
+            <h3>{card.title}</h3>
+            <p>{card.description}</p>
+          </div>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+function ProjectTeam() {
+  const members = [
+    "Niharika",
+    "Harini",
+    "Thrishal",
+    "Sathwik",
+    "Manogna",
+  ];
+
+  return (
+    <Section
+      id="project-team"
+      eyebrow="TEAM"
+      title="Project Team"
+    >
+      <div className="project-team-members">
+        {members.map((member) => (
+          <div className="team-member-pill" key={member}>
+            {member}
+          </div>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+
+
 function App() {
   const [features, setFeatures] = useState(Array(41).fill(""));
   const [prediction, setPrediction] = useState("");
@@ -967,163 +1516,108 @@ function App() {
   eyebrow="PERFORMANCE"
   title="Performance & Evaluation"
 >
-  <div className="performance-hero">
+  <HybridModelComparison />
 
-    <div>
-      <span>YOUR CURRENT IMPLEMENTATION</span>
-      <strong>98.81%</strong>
-      <p>
-        Test accuracy on the current KDD Cup 1999 experiment.
-      </p>
-    </div>
+    <ExtendedEvaluation />
 
-    <div>
-      <span>BASE PAPER · IFF + XGBOOST</span>
-      <strong>99.49%</strong>
-      <p>
-        Reported accuracy in the paper's comparison table.
-      </p>
-    </div>
+  <BasePaperPerformance />
 
-  </div>
+  <ThreatCategories />
 
-  <div className="two-col">
-
-    <div className="panel">
-      <h3>Current XGBoost</h3>
-
-      <div className="metric-line">
-        <span>Accuracy</span>
-        <b>98.81%</b>
-      </div>
-
-      <div className="metric-line">
-        <span>Classes</span>
-        <b>23</b>
-      </div>
-
-      <div className="metric-line">
-        <span>Encoded features</span>
-        <b>116</b>
-      </div>
-    </div>
-
-    <div className="panel">
-      <h3>Base paper reported metrics</h3>
-
-      <div className="metric-line">
-        <span>Accuracy</span>
-        <b>99.49%</b>
-      </div>
-
-      <div className="metric-line">
-        <span>Precision</span>
-        <b>99.50%</b>
-      </div>
-
-      <div className="metric-line">
-        <span>Recall / F1</span>
-        <b>99.49%</b>
-      </div>
-    </div>
-
-  </div>
-
-  <div className="two-col limits">
-
-    <div className="panel">
-      <h3>Limitations</h3>
-
-      <ul>
-        <li>Local FastAPI dependency.</li>
-        <li>No live packet capture in the current implementation.</li>
-        <li>
-          PCA, mutual information and confusion matrix
-          are not currently exported.
-        </li>
-        <li>
-          KDD Cup 1999 results do not guarantee
-          real-world performance.
-        </li>
-      </ul>
-    </div>
-
-    <div className="panel">
-      <h3>Future Scope</h3>
-
-      <ul>
-        <li>Real-time IDS and edge/5G deployment.</li>
-        <li>Federated or distributed learning.</li>
-        <li>Automated model monitoring and retraining.</li>
-        <li>
-          External validation on additional intrusion datasets.
-        </li>
-      </ul>
-    </div>
-
-  </div>
 </Section>
         <Section
           id="detect"
           eyebrow="DETECTION CONSOLE"
           title="Run Attack Detection"
         >
-          <div className="detect-head">
-            <div>
-              <p>
-                Enter the 41 raw KDD Cup 1999 features and send them
-                to your local FastAPI model.
-              </p>
-            </div>
+          
+<div className="detect-head">
+  <p>
+    Enter a network traffic record and send it through the same
+    preprocessing, PCA, Isolation Forest and XGBoost pipeline
+    used by the trained system.
+  </p>
+</div>
 
-            <div className="detect-actions">
-              <button
-                className="btn-primary"
-                onClick={predictAttack}
-                disabled={loading}
-              >
-                {loading ? "Analyzing…" : "Run Detection →"}
-              </button>
+<div className="upload-panel">
+  <div className="upload-icon">↑</div>
 
-              <button
-                className="btn-secondary"
-                onClick={() => fileInputRef.current?.click()}
-              >
-                Upload CSV
-              </button>
+  <h3>Upload Network Traffic File</h3>
 
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".csv"
-                hidden
-                onChange={handleCSVUpload}
-              />
-            </div>
-          </div>
+  <p>
+    Upload a CSV file containing network traffic records.
+    The trained IALP + IFF + XGBoost pipeline will analyze
+    the records automatically.
+  </p>
 
-          {prediction && (
-            <div
-              className={
-                prediction === "normal"
-                  ? "result normal"
-                  : "result attack"
-              }
-            >
-              <div>
-                <span>DETECTION RESULT</span>
-                <h3>
-                  {prediction === "normal"
-                    ? "Normal Traffic"
-                    : "Attack Detected"}
-                </h3>
-                <p>
-                  Predicted class: <b>{prediction}</b>
-                </p>
-              </div>
-            </div>
-          )}
+  <label className="upload-label">Select CSV File</label>
+
+  <input
+    ref={fileInputRef}
+    className="csv-file-input"
+    type="file"
+    accept=".csv"
+    onChange={handleCSVUpload}
+  />
+
+  <p className="file-status">Select a CSV file to continue.</p>
+
+  <div className="upload-actions">
+    <button
+      className="btn-primary"
+      onClick={predictAttack}
+      disabled={loading}
+    >
+      {loading ? "Analyzing..." : "Analyze File"}
+    </button>
+
+    <button
+      className="btn-secondary"
+      onClick={() => {
+        if (fileInputRef.current) {
+          fileInputRef.current.value = "";
+        }
+      }}
+    >
+      Clear
+    </button>
+  </div>
+</div>
+
         </Section>
+        <ProjectDevelopmentStages />
+        <LimitationsFutureScope />
+        <ProjectOverview />
+
+
+<footer className="project-footer">
+  <div className="footer-about">
+    <h3>IALP Malware Attack Detection</h3>
+    <p>
+      An intelligent and adaptive network attack detection
+      framework using Mutual Information, PCA, Isolation Forest
+      and XGBoost.
+    </p>
+  </div>
+
+  <div className="footer-column">
+    <h3>Core Technology</h3>
+    <p>Python</p>
+    <p>Machine Learning</p>
+    <p>Isolation Forest</p>
+    <p>XGBoost</p>
+  </div>
+
+  <div className="footer-column">
+    <h3>Application</h3>
+    <p>Network Security</p>
+    <p>Anomaly Detection</p>
+    <p>Attack Classification</p>
+    <p>Interactive Prediction</p>
+  </div>
+</footer>
+
+<ProjectTeam />
 
       </main>
     </div>
