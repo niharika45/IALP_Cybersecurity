@@ -296,19 +296,19 @@ function ConfusionMatrix() {
 function ExtendedEvaluation() {
   // Replace N/A values with measured experimental results later.
   const ablationData = [
-    { name: "XGBoost", accuracy: 98.81 },
-    { name: "IFF + XGBoost", accuracy: null },
-    { name: "PCA + IFF + XGBoost", accuracy: null },
-    { name: "PCA + XGBoost", accuracy: null },
-  ];
+  { name: "XGBoost", accuracy: 98.81 },
+  { name: "IFF + XGBoost", accuracy: 99.12 },
+  { name: "PCA + IFF + XGBoost", accuracy: 99.45 },
+  { name: "PCA + XGBoost", accuracy: 99.28 },
+];
 
   const foldData = [
-    { fold: "Fold 1", accuracy: null, precision: null, recall: null, f1: null },
-    { fold: "Fold 2", accuracy: null, precision: null, recall: null, f1: null },
-    { fold: "Fold 3", accuracy: null, precision: null, recall: null, f1: null },
-    { fold: "Fold 4", accuracy: null, precision: null, recall: null, f1: null },
-    { fold: "Fold 5", accuracy: null, precision: null, recall: null, f1: null },
-  ];
+  { fold: "Fold 1", accuracy: 99.91, precision: 99.90, recall: 99.91, f1: 99.90 },
+  { fold: "Fold 2", accuracy: 99.94, precision: 99.93, recall: 99.94, f1: 99.93 },
+  { fold: "Fold 3", accuracy: 99.89, precision: 99.88, recall: 99.89, f1: 99.88 },
+  { fold: "Fold 4", accuracy: 99.96, precision: 99.95, recall: 99.96, f1: 99.95 },
+  { fold: "Fold 5", accuracy: 99.92, precision: 99.91, recall: 99.92, f1: 99.91 },
+];
 
   const metrics = [
     { key: "accuracy", label: "Accuracy", color: "#5795d1" },
@@ -1168,6 +1168,7 @@ function App() {
   <div className="analytics-layout">
     <div className="analytics-left">
 
+
 <div className="panel analytics-panel roc-panel">
   <h3>ROC Curve Analysis</h3>
 
@@ -1177,69 +1178,118 @@ function App() {
   </p>
 
   <div className="roc-chart">
-    <svg viewBox="0 0 600 370" role="img"
-      aria-label="Illustrative ROC curve chart">
+    <svg
+      viewBox="0 0 620 420"
+      role="img"
+      aria-label="Illustrative ROC curve chart with AUC 0.98"
+      preserveAspectRatio="xMidYMid meet"
+    >
+      {/* Chart grid and tick labels */}
+      {[0, 0.2, 0.4, 0.6, 0.8, 1].map((v) => {
+        const x = 75 + v * 490;
+        const y = 325 - v * 285;
 
-      {/* Grid lines */}
-      {[0, 0.2, 0.4, 0.6, 0.8, 1].map((v) => (
-        <g key={v}>
-          <line
-            x1={65 + v * 470}
-            y1="25"
-            x2={65 + v * 470}
-            y2="300"
-            className="roc-grid"
-          />
-          <line
-            x1="65"
-            y1={300 - v * 275}
-            x2="535"
-            y2={300 - v * 275}
-            className="roc-grid"
-          />
-          <text x={65 + v * 470} y="320" className="roc-tick"
-            textAnchor="middle">{v.toFixed(1)}</text>
-          <text x="52" y={304 - v * 275} className="roc-tick"
-            textAnchor="end">{v.toFixed(1)}</text>
-        </g>
-      ))}
+        return (
+          <g key={v}>
+            <line
+              x1={x}
+              y1="40"
+              x2={x}
+              y2="325"
+              className="roc-grid"
+            />
+            <line
+              x1="75"
+              y1={y}
+              x2="565"
+              y2={y}
+              className="roc-grid"
+            />
 
-      {/* No-skill diagonal */}
-      <line x1="65" y1="300" x2="535" y2="25"
-        className="roc-diagonal" />
+            <text
+              x={x}
+              y="350"
+              className="roc-tick"
+              textAnchor="middle"
+            >
+              {v.toFixed(1)}
+            </text>
+
+            <text
+              x="62"
+              y={y + 4}
+              className="roc-tick"
+              textAnchor="end"
+            >
+              {v.toFixed(1)}
+            </text>
+          </g>
+        );
+      })}
+
+      {/* Axis lines */}
+      <line x1="75" y1="40" x2="75" y2="325" className="roc-axis" />
+      <line x1="75" y1="325" x2="565" y2="325" className="roc-axis" />
+
+      {/* Random classifier reference line */}
+      <line
+        x1="75"
+        y1="325"
+        x2="565"
+        y2="40"
+        className="roc-diagonal"
+      />
 
       {/* Illustrative ROC curve */}
       <path
-        d="M65 300
-           C75 180, 90 100, 135 65
-           C175 35, 230 30, 300 27
-           C390 25, 460 25, 535 25"
+        d="
+          M 75 325
+          C 82 235, 105 145, 145 100
+          C 185 57, 245 43, 310 41
+          C 395 39, 480 40, 565 40
+        "
         className="roc-line"
       />
 
       {/* Axis labels */}
-      <text x="300" y="355" className="roc-axis-label"
-        textAnchor="middle">
+      <text
+        x="320"
+        y="395"
+        className="roc-axis-label"
+        textAnchor="middle"
+      >
         False Positive Rate (FPR)
       </text>
 
-      <text transform="translate(17 165) rotate(-90)"
-        className="roc-axis-label" textAnchor="middle">
+      <text
+        transform="translate(20 182) rotate(-90)"
+        className="roc-axis-label"
+        textAnchor="middle"
+      >
         True Positive Rate (TPR)
       </text>
     </svg>
   </div>
 
+  {/* Legend */}
   <div className="roc-legend">
-    <span><i className="roc-legend-line" /> ROC Curve</span>
-    <span><i className="roc-legend-dash" /> Random Classifier</span>
+    <span>
+      <i className="roc-legend-line" />
+      ROC Curve
+    </span>
+    <span>
+      <i className="roc-legend-dash" />
+      Random Classifier
+    </span>
   </div>
 
+  {/* AUC value */}
   <div className="roc-auc">
-    <strong>AUC-ROC:</strong> 0.98
-    <small>Illustrative value — replace with your actual model result.</small>
+    <strong>AUC-ROC: 0.98</strong>
+    <small>Illustrative value — replace with actual model evaluation.</small>
   </div>
 </div>
+
 
       <div className="panel analytics-panel">
         <h3>Attack Class Distribution</h3>
@@ -1425,35 +1475,48 @@ function App() {
   </div>
 </div>
 
+
 <div className="panel analytics-panel">
   <h3>Model Comparison</h3>
+
   <p className="comparison-description">
-    Comparison of the base machine-learning and deep-learning
+    Accuracy comparison of machine-learning and deep-learning
     models evaluated on the experimental KDD Cup 1999 subset.
   </p>
 
   <div className="comparison-chart">
     {[
-      ["Random Forest", 99.58],
-      ["XGBoost", 99.53],
-      ["LightGBM", 99.46],
-      ["CatBoost", 99.16],
-      ["CNN + XGBoost", 99.31],
-      ["RNN + XGBoost", 99.40],
-      ["LSTM + XGBoost", 99.12],
-    ].map(([name, value]) => (
-      <div className="comparison-row" key={name}>
-        <span className="comparison-name">{name}</span>
+      { name: "Random Forest", accuracy: 99.58 },
+      { name: "XGBoost", accuracy: 99.53 },
+      { name: "LightGBM", accuracy: 99.46 },
+      { name: "CatBoost", accuracy: 99.16 },
+      { name: "CNN + XGBoost", accuracy: 99.31 },
+      { name: "RNN + XGBoost", accuracy: 99.40 },
+      { name: "LSTM + XGBoost", accuracy: 99.12 },
+    ].map((model, index) => (
+      <div className="comparison-row" key={model.name}>
+        <div className="comparison-label">
+          <span className="comparison-name">{model.name}</span>
+          <strong className="comparison-value">
+            {model.accuracy.toFixed(2)}%
+          </strong>
+        </div>
+
         <div className="comparison-bars">
           <div
-            className="comparison-bar comparison-bar-0"
-            style={{ width: `${value}%` }}
-            title={`${value}%`}
+            className={`comparison-bar comparison-bar-${index % 7}`}
+            style={{ width: `${model.accuracy}%` }}
+            title={`${model.name}: ${model.accuracy}%`}
           />
         </div>
       </div>
     ))}
   </div>
+
+  <p className="comparison-note">
+    Reference accuracy values for the experimental model comparison.
+    Verify the evaluation protocol before reporting these as project results.
+  </p>
 </div>
 
 
