@@ -844,6 +844,8 @@ function ProjectTeam() {
 
 function App() {
   const [features, setFeatures] = useState(Array(41).fill(""));
+  const [CSVRecords, setCSVRecords] = useState([]);
+  const [batchResults, setBatchResults] = useState(null);
   const [prediction, setPrediction] = useState("");
   const [history, setHistory] = useState([]);
   const [classCounts, setClassCounts] = useState({});
@@ -854,43 +856,138 @@ function App() {
   const handleChange = (index, value) => setFeatures((prev) => prev.map((item, i) => i === index ? value : item));
   const loadTestData = () => { setFeatures(testData); setPrediction(""); setError(""); document.getElementById("detect")?.scrollIntoView({ behavior: "smooth" }); };
 
-  const predictAttack = async () => {
-    if (features.some((value) => value === "")) {
-      setError("Please provide all 41 feature values, or load the sample record.");
-      return;
-    }
-    setLoading(true); setError(""); setPrediction("");
-    try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/predict`, {
+  
+const predictAttack = async () => {
+  const isBatch = CSVRecords.length > 0;
+
+  if (!isBatch && features.some((value) => value === "")) {
+    setError("Please provide all 41 feature values, or load the sample record.");
+    return;
+  }
+
+  setLoading(true);
+  setError("");
+  setPrediction("");
+  setBatchResults(null);
+
+  try {
+    const records = isBatch
+      ? CSVRecords
+      : [
+          features.map((value, index) =>
+            [1, 2, 3].includes(index) ? value : Number(value)
+          ),
+        ];
+
+    const response = await fetch(
+      `${import.meta.env.VITE_API_URL}${isBatch ? "/predict/batch" : "/predict"}`,
+      {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ features: features.map((value, index) => [1, 2, 3].includes(index) ? value : Number(value)) }),
-      });
-      const data = await response.json();
-      if (!response.ok || data.error) setError(data.details || data.error || "Prediction failed.");
-      else {
-        setPrediction(data.prediction);
-        setHistory((prev) => [{ time: new Date().toLocaleTimeString(), prediction: data.prediction }, ...prev].slice(0, 25));
-        setClassCounts((prev) => ({ ...prev, [data.prediction]: (prev[data.prediction] || 0) + 1 }));
+        body: JSON.stringify(
+          isBatch ? { records } : { features: records[0] }
+        ),
       }
-    } catch {
-      setError("Could not connect to FastAPI. Start the backend on port 8000 and try again.");
-    } finally { setLoading(false); }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || data.error) {
+      throw new Error(data.details || data.error || "Prediction failed.");
+    }
+
+    const predictions = isBatch
+      ? data.predictions
+      : [data.prediction];
+
+    if (!Array.isArray(predictions) || predictions.length === 0) {
+      throw new Error("No predictions were returned by the backend.");
+    }
+
+    setPrediction(predictions[0]);
+    setBatchResults(isBatch ? data : null);
+
+    setHistory((prev) => [
+      ...predictions.map((prediction) => ({
+        time: new Date().toLocaleTimeString(),
+        prediction,
+      })),
+      ...prev,
+    ].slice(0, 25));
+
+    setClassCounts((prev) => {
+      const updated = { ...prev };
+
+      predictions.forEach((prediction) => {
+        updated[prediction] = (updated[prediction] || 0) + 1;
+      });
+
+      return updated;
+    });
+
+  } catch (error) {
+    setError(error.message || "Could not connect to the backend.");
+  } finally {
+    setLoading(false);
+  }
+};
+
+
+  
+const handleCSVUpload = (event) => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+
+  if (!file.name.toLowerCase().endsWith(".csv")) {
+    setError("Please upload a CSV file.");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = (e) => {
+    try {
+      const rows = String(e.target.result || "")
+        .trim()
+        .split(/\r?\n/)
+        .filter(Boolean);
+
+      const dataRows = rows.slice(1);
+
+      if (dataRows.length === 0) {
+        setError("CSV file contains no data records.");
+        return;
+      }
+
+      const records = dataRows.map((row, rowIndex) => {
+        const values = row
+          .split(",")
+          .map((value) => value.trim().replace(/^"|"$/g, ""));
+
+        if (values.length !== 41) {
+          throw new Error(
+            `Row ${rowIndex + 2} has ${values.length} values. Expected 41.`
+          );
+        }
+
+        return values.map((value, index) =>
+          [1, 2, 3].includes(index) ? value : Number(value)
+        );
+      });
+
+      setFeatures(records[0]);
+      setPrediction("");
+      setError("");
+
+      setCSVRecords(records);
+    } catch (error) {
+      setError(error.message || "Could not read CSV file.");
+    }
   };
 
-  const handleCSVUpload = (event) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    if (!file.name.toLowerCase().endsWith(".csv")) { setError("Please upload a CSV file."); return; }
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const rows = String(e.target.result || "").trim().split(/\r?\n/).filter(Boolean);
-      const values = (rows.length > 1 ? rows[1] : rows[0]).split(",").map((v) => v.trim().replace(/^"|"$/g, ""));
-      if (values.length !== 41) { setError(`CSV must contain exactly 41 feature values. Found ${values.length}.`); return; }
-      setFeatures(values); setPrediction(""); setError("");
-    };
-    reader.readAsText(file);
-  };
+  reader.readAsText(file);
+};
+
 
   const clearAll = () => { setFeatures(Array(41).fill("")); setPrediction(""); setError(""); };
   const liveDistribution = useMemo(() => Object.entries(classCounts).sort((a, b) => b[1] - a[1]), [classCounts]);
